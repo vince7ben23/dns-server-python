@@ -26,10 +26,25 @@ conn.send(b"reply")  # 不用指定位址
 - 一條連線由 4-tuple 定義: `(本機 IP, 本機 port, 對方 IP, 對方 port)`.
 - 需要查對方位址時, 可以呼叫 `conn.getpeername()`.
 
+### socket 不等於連線
+
+**socket** 是作業系統提供的通訊端點, **連線**則是兩個端點之間的關係. 4-tuple 定義的是「TCP 連線」, 不是 socket.
+
+- 一條 TCP 連線有兩端, 兩邊各有一個 socket.
+- 不是每個 socket 都代表連線, 例如伺服器端用來監聽的 socket.
+- 如果要連協定一起區分, 會再加上 TCP/UDP, 稱為 5-tuple.
+
 ### 伺服器端的兩種 socket
 
 1. **監聽 socket (listening socket)**: 只有一個, 只負責接受新的連線, 本身不傳送資料.
 2. **連線 socket (connected socket)**: 每次呼叫 `accept()` 就會建立一個, **每個客戶端各一個**.
+
+| | 監聽 socket | 連線 socket |
+|---|---|---|
+| 用途 | 等待新連線 | 和某個客戶端收發資料 |
+| 識別方式 | 只有本機 IP + port | 完整的 4-tuple |
+| 數量 | 通常一個 | 每條連線一個 |
+| Python 取得方式 | `socket.socket()` 後呼叫 `bind()`, `listen()` | `accept()` 的回傳值 |
 
 ```python
 conn1, addr1 = s.accept()  # 客戶端 A
