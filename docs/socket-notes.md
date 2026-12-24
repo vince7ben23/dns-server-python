@@ -14,12 +14,12 @@
 ## TCP: 位址綁在連線上
 
 ```python
-s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # get s as TCP socket
 s.bind(("127.0.0.1", 8080))
-s.listen()
-conn, addr = s.accept()  # 三次握手完成, 位址只在這裡拿一次
-data = conn.recv(1024)  # 不會回傳位址
-conn.send(b"reply")  # 不用指定位址
+s.listen()                  # turn s into a listening socket  
+conn, addr = s.accept()     # 三次握手完成, 位址只在這裡拿一次, get conn as connected socket
+data = conn.recv(1024)      # 不會回傳位址
+conn.send(b"reply")         # 不用指定位址
 ```
 
 - `accept()` 會回傳一個**新的 socket**, 專門負責和這一個客戶端通訊.
@@ -55,9 +55,9 @@ conn2, addr2 = s.accept()  # 客戶端 B
 
 | socket | 本機 IP:port | 對方 IP:port |
 |---|---|---|
-| `s` (監聽) | 127.0.0.1:8080 | (無) |
-| `conn1` | 127.0.0.1:8080 | 127.0.0.1:**51000** |
-| `conn2` | 127.0.0.1:8080 | 127.0.0.1:**51001** |
+| `s` (監聽 socket) | 127.0.0.1:8080 | (無) |
+| `conn1` (連線 socket) | 127.0.0.1:8080 | 127.0.0.1:**51000** |
+| `conn2` (連線 socket) | 127.0.0.1:8080 | 127.0.0.1:**51001** |
 
 客戶端的 port 是作業系統隨機分配的臨時 port, 所以每條連線的 4-tuple 都不一樣.
 
@@ -79,8 +79,8 @@ sock.sendto(b"reply", addr)  # 每次都要指定寄給誰
 ### 補充: UDP 也可以呼叫 `connect()`
 
 ```python
-sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.connect(("8.8.8.8", 53))  # 不會握手, 也不會建立真正的連線
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)     # get sock as UDP socket
+sock.connect(("8.8.8.8", 53))                               # 不會握手, 也不會建立真正的連線
 sock.send(b"...")
 data = sock.recv(512)
 ```
